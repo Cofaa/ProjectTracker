@@ -70,11 +70,76 @@
             </li>
         }
     </ul>
+
+
 }
 else
 {
     <p class="text-muted">Nema komentara.</p>
 }
+
+@section Scripts{
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        // helper: antiforgery token iz layout-a (ako koristiš @Html.AntiForgeryToken u nekoj formi u layoutu)
+        function getCsrf() {
+            return $('input[name="__RequestVerificationToken"]').val();
+        }
+
+        // CREATE (AJAX)
+        $('#add-comment-form').on('submit', function (e) {
+            e.preventDefault();
+            const taskId = $('#taskId').val();
+            const text = $('#commentText').val().trim();
+            if (!text) return;
+
+            $.ajax({
+                url: '/api/comments',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ taskId: Number(taskId), text }),
+                headers: { 'RequestVerificationToken': getCsrf() }, // ako koristis antiforgery globalno
+                success: function (r) {
+                    // ubaci novi <li> na vrh
+                    const li = `
+                <li class="list-group-item" id="c-${r.id}">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <strong>${r.userName ?? 'User'}</strong>
+                      <small class="text-muted">${new Date(r.createdAt).toLocaleString()}</small>
+                      <div>${$('<div/>').text(r.text).html()}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-del-comment" data-id="${r.id}">Delete</button>
+                  </div>
+                </li>`;
+                    $('#comments-list').prepend(li);
+                    $('#commentText').val('');
+                },
+                error: function (xhr) {
+                    alert('Greška pri dodavanju komentara: ' + (xhr.responseJSON?.message || xhr.statusText));
+                }
+            });
+        });
+
+        // DELETE (AJAX)
+        $('#comments-list').on('click', '.btn-del-comment', function () {
+            const id = $(this).data('id');
+            if (!confirm('Obrisati ovaj komentar?')) return;
+
+            $.ajax({
+                url: `/api/comments/${id}`,
+                method: 'DELETE',
+                headers: { 'RequestVerificationToken': getCsrf() },
+                success: function () {
+                    $(`#c-${id}`).remove();
+                },
+                error: function (xhr) {
+                    alert('Greška pri brisanju: ' + (xhr.responseJSON?.message || xhr.statusText));
+                }
+            });
+        });
+    </script>
+    }
 
 <a asp-action="Index" asp-route-projectId="@Model.ProjectId" class="btn btn-secondary mt-3">Back to list</a>
 

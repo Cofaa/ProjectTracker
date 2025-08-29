@@ -432,3 +432,4 @@ C:\Users\Windows 10\source\repos\FilipJesic_3221IT\ProjectTracker\ProjectTracker
 C:\Users\Windows 10\source\repos\FilipJesic_3221IT\ProjectTracker\ProjectTracker\bin\Debug\net9.0\runtimes\win-arm64\native\e_sqlite3.dll
 C:\Users\Windows 10\source\repos\FilipJesic_3221IT\ProjectTracker\ProjectTracker\bin\Debug\net9.0\runtimes\win-x64\native\e_sqlite3.dll
 C:\Users\Windows 10\source\repos\FilipJesic_3221IT\ProjectTracker\ProjectTracker\bin\Debug\net9.0\runtimes\win-x86\native\e_sqlite3.dll
+C:\Users\Windows 10\source\repos\FilipJesic_3221IT\ProjectTracker\ProjectTracker\obj\Debug\net9.0\ProjectTracker.sourcelink.json
