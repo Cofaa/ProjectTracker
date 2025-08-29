@@ -1,0 +1,26 @@
+﻿@model ProjectTracker.Models.AppUser
+@{
+    var roles = (List<string>)ViewBag.AllRoles;
+    var userRoles = (IList<string>)ViewBag.UserRoles;
+}
+
+<h2>Edit Role for @Model.Email</h2>
+
+<form asp-action="EditRole" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="mb-3">
+        <label>Role</label>
+        <select name="role" class="form-select">
+            <option value="">(none)</option>
+            @foreach (var r in roles)
+            {
+                <option value="@r" selected="@(userRoles.Contains(r) ? "selected" : null)">
+                    @r
+                </option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

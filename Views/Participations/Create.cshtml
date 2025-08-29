@@ -1,0 +1,24 @@
+﻿@model ProjectTracker.Models.Participation
+@{
+    ViewData["Title"] = "Add member";
+}
+<h2>Add member to project</h2>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label class="form-label">Project</label>
+        <select asp-for="ProjectId" class="form-select" asp-items="ViewBag.ProjectId"></select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">User</label>
+        <select asp-for="UserId" class="form-select" asp-items="ViewBag.UserId"></select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Role</label>
+        <select asp-for="RoleOnProject" class="form-select" asp-items="ViewBag.RoleOnProject"></select>
+    </div>
+    <button class="btn btn-primary" type="submit">Add</button>
+    <a class="btn btn-secondary" asp-controller="Projects" asp-action="Index">Back</a>
+</form>
+
+<partial name="_ValidationScriptsPartial" />

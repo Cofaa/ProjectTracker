@@ -1,0 +1,179 @@
+﻿@model IEnumerable<ProjectTracker.Models.TaskItem>
+@{
+    var projectId = (int)ViewBag.ProjectId;
+    var q = (string)ViewBag.Q;
+    int? statusId = (int?)ViewBag.StatusId;
+    string sortBy = (string)ViewBag.SortBy;
+    string sortDir = (string)ViewBag.SortDir;
+    int page = (int)ViewBag.Page;
+    int pageSize = (int)ViewBag.PageSize;
+    int total = (int)ViewBag.Total;
+    int totalPages = (int)Math.Ceiling(total / (double)pageSize);
+
+    bool canCreate = ViewBag.CanCreate != null && (bool)ViewBag.CanCreate;
+
+    string Toggle(string col) => (sortBy == col && sortDir == "asc") ? "desc" : "asc";
+}
+
+<h2>Tasks</h2>
+
+<a asp-controller="Projects" asp-action="Details" asp-route-id="@projectId"
+   class="btn btn-secondary mb-3">← Back to Project</a>
+
+@if (canCreate)
+{
+    <a asp-action="Create" asp-route-projectId="@projectId" class="btn btn-success mb-3 ms-2">
+        + Add Task
+    </a>
+}
+
+<!-- Search / Filter (GET) -->
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="projectId" value="@projectId" />
+    <div class="col-sm-5">
+        <input name="q" value="@q" class="form-control" placeholder="Search title/description..." />
+    </div>
+    <div class="col-sm-4">
+        <select name="statusId" class="form-select">
+            <option value="">-- all statuses --</option>
+            @foreach (var s in (IEnumerable<ProjectTracker.Models.TaskStatus>)ViewBag.TaskStatuses)
+            {
+                <option value="@s.Id" selected="@(statusId == s.Id ? "selected" : null)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-2">
+        <select name="pageSize" class="form-select">
+            @foreach (var sz in new[] { 10, 20, 50 })
+            {
+                <option value="@sz" selected="@(pageSize == sz ? "selected" : null)">@sz / page</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-1">
+        <button class="btn btn-primary w-100">Go</button>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index"
+                   asp-route-projectId="@projectId"
+                   asp-route-q="@q"
+                   asp-route-statusId="@statusId"
+                   asp-route-sortBy="title"
+                   asp-route-sortDir="@Toggle("title")"
+                   asp-route-page="1"
+                   asp-route-pageSize="@pageSize">Title</a>
+                @(sortBy == "title" ? (sortDir == "asc" ? " ▲" : " ▼") : "")
+            </th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-projectId="@projectId"
+                   asp-route-q="@q"
+                   asp-route-statusId="@statusId"
+                   asp-route-sortBy="status"
+                   asp-route-sortDir="@Toggle("status")"
+                   asp-route-page="1"
+                   asp-route-pageSize="@pageSize">Status</a>
+                @(sortBy == "status" ? (sortDir == "asc" ? " ▲" : " ▼") : "")
+            </th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-projectId="@projectId"
+                   asp-route-q="@q"
+                   asp-route-statusId="@statusId"
+                   asp-route-sortBy="due"
+                   asp-route-sortDir="@Toggle("due")"
+                   asp-route-page="1"
+                   asp-route-pageSize="@pageSize">Due</a>
+                @(sortBy == "due" ? (sortDir == "asc" ? " ▲" : " ▼") : "")
+            </th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-projectId="@projectId"
+                   asp-route-q="@q"
+                   asp-route-statusId="@statusId"
+                   asp-route-sortBy="created"
+                   asp-route-sortDir="@Toggle("created")"
+                   asp-route-page="1"
+                   asp-route-pageSize="@pageSize">Created</a>
+                @(sortBy == "created" ? (sortDir == "asc" ? " ▲" : " ▼") : "")
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr class="@(t.TaskStatus?.Name == "Finished" ? "table-success" : "")">
+                <td>
+                    <a asp-action="Details" asp-route-id="@t.Id">@t.Title</a>
+                </td>
+                <td>@t.TaskStatus?.Name</td>
+                <td>@t.DueDate?.ToString("yyyy-MM-dd")</td>
+                <td>@t.CreatedAt.ToLocalTime()</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Open</a>
+                    @if ((bool)ViewBag.IsAdmin || (bool)ViewBag.IsManager)
+                    {
+                        <form asp-action="Done" asp-route-id="@t.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-success"
+                                    onclick="return confirm('Mark this task as finished?');">
+                                Done
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- PAGER -->
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(page == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-projectId="@projectId"
+                   asp-route-q="@q"
+                   asp-route-statusId="@statusId"
+                   asp-route-sortBy="@sortBy"
+                   asp-route-sortDir="@sortDir"
+                   asp-route-page="@(page - 1)"
+                   asp-route-pageSize="@pageSize">Prev</a>
+            </li>
+            @for (int p = 1; p <= totalPages; p++)
+            {
+                <li class="page-item @(page == p ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-projectId="@projectId"
+                       asp-route-q="@q"
+                       asp-route-statusId="@statusId"
+                       asp-route-sortBy="@sortBy"
+                       asp-route-sortDir="@sortDir"
+                       asp-route-page="@p"
+                       asp-route-pageSize="@pageSize">@p</a>
+                </li>
+            }
+            <li class="page-item @(page == totalPages ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-projectId="@projectId"
+                   asp-route-q="@q"
+                   asp-route-statusId="@statusId"
+                   asp-route-sortBy="@sortBy"
+                   asp-route-sortDir="@sortDir"
+                   asp-route-page="@(page + 1)"
+                   asp-route-pageSize="@pageSize">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

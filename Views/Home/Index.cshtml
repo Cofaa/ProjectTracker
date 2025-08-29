@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<h2>Welcome, @User.Identity?.Name!</h2>
+
+<ul>
+    <li>
+        <a asp-controller="Projects" asp-action="Index">Projects</a>
+    </li>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <li>
+            <a asp-controller="Users" asp-action="Index">Users</a>
+        </li>
+    }
+</ul>

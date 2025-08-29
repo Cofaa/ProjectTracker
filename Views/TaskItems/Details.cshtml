@@ -1,0 +1,80 @@
+﻿@model ProjectTracker.Models.TaskItem
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+	ViewData["Title"] = "Details";
+	string currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+}
+
+<h2>@Model.Title</h2>
+
+<div class="mb-3">
+	<strong>Status:</strong> @Model.TaskStatus?.Name <br />
+	<strong>Due:</strong> @Model.DueDate?.ToString("yyyy-MM-dd") <br />
+	<strong>Description:</strong>
+	<p>@Model.Description</p>
+</div>
+
+
+@if (ViewBag.CanComment == true)
+{
+    <form asp-action="AddComment" method="post" class="mb-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="taskId" value="@Model.Id" />
+        <div class="mb-2">
+            <textarea name="text" class="form-control" rows="3" required
+                  placeholder="Napiši komentar..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add comment</button>
+    </form>
+}
+
+@if (Model.Comments != null && Model.Comments.Any())
+{
+    <ul class="list-group">
+        @foreach (var c in Model.Comments.OrderByDescending(x => x.CreatedAt))
+        {
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>@(c.User?.UserName ?? "User")</strong>
+                        <small class="text-muted"> @c.CreatedAt.ToLocalTime()</small>
+                        @if (c.UpdatedAt.HasValue)
+                        {
+                            <small class="text-muted">(edited @c.UpdatedAt.Value.ToLocalTime())</small>
+                        }
+                        <div>@c.Text</div>
+                    </div>
+                    @if (c.UserId == currentUserId || User.IsInRole("Admin"))
+                    {
+                        <a asp-action="EditComment" asp-controller="TaskItems" asp-route-id="@c.Id"
+                           class="btn btn-sm btn-outline-secondary me-2">Edit</a>
+
+                        <form id="del-@c.Id" class="d-inline" method="post"
+                              asp-controller="TaskItems" asp-action="DeleteComment" asp-route-id="@c.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    form="del-@c.Id"
+                                    formmethod="post"
+                                    formaction="@Url.Action("DeleteComment", "TaskItems", new { id = c.Id })"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Obrisati ovaj komentar?');">
+                                Delete
+                            </button>
+                        </form>
+                    }
+
+
+                </div>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Nema komentara.</p>
+}
+
+<a asp-action="Index" asp-route-projectId="@Model.ProjectId" class="btn btn-secondary mt-3">Back to list</a>
+
